@@ -1,0 +1,54 @@
+name: Personal Fire TV APK
+
+on:
+  push:
+    branches:
+      - firetv
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build nonRoot release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Accept Android SDK licenses
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+
+      - name: Build nonRoot release APK
+        run: ./gradlew :app:assembleNonRootRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: moonlight-firetv-unsigned-apk
+          path: app/build/outputs/apk/nonRoot/release/*.apk
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          ls -l app/build/outputs/apk/nonRoot/release/
+          sha256sum app/build/outputs/apk/nonRoot/release/*.apk

@@ -104,7 +104,7 @@ android {
         minSdk 21
         targetSdk 36
 
-        versionName "12.2-firetv.1"
+        versionName "12.2-firetv.2"
         versionCode = 315
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes

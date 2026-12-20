@@ -1020,6 +1020,15 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         rendererThread = new Thread() {
             @Override
             public void run() {
+                // Each decoded frame waits for this thread to pass it on, so give it the
+                // display priority instead of the default priority set on the thread below.
+                try {
+                    Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
+                }
+                catch (SecurityException e) {
+                    LimeLog.warning("Unable to raise the renderer thread priority: " + e);
+                }
+
                 BufferInfo info = new BufferInfo();
                 while (!stopping) {
                     try {
